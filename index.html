@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no"/>
+<title>For You 💌</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Lora:ital,wght@0,400;1,400;1,600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+
+:root{
+  --bg:#1c0f06;
+  --paper:#fffdf5;
+  --paper2:#fdf3d8;
+  --paper3:#f7e8c0;
+  --ink:#2b1a08;
+  --line:rgba(160,120,80,.15);
+  --margin:rgba(200,80,70,.18);
+  --crease:rgba(140,100,50,.28);
+  --shadow:rgba(0,0,0,.5);
+}
+
+html,body{
+  height:100%; width:100%;
+  overflow:hidden;
+  background:var(--bg);
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Lora',serif;
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+}
+
+body::before{
+  content:'';
+  position:fixed;inset:0;
+  background:
+    radial-gradient(ellipse at 50% 45%, rgba(90,35,5,.7) 0%, transparent 65%),
+    radial-gradient(ellipse at 15% 75%, rgba(60,20,0,.4) 0%, transparent 50%),
+    radial-gradient(ellipse at 85% 20%, rgba(50,15,0,.3) 0%, transparent 40%);
+  pointer-events:none;z-index:0;
+}
+
+/* ── Particles ── */
+#particles{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:1;}
+.particle{
+  position:absolute;opacity:0;
+  animation:pdrift linear infinite;
+}
+@keyframes pdrift{
+  0%  {opacity:0;transform:translateY(0) rotate(0);}
+  8%  {opacity:.5;}
+  92% {opacity:.3;}
+  100%{opacity:0;transform:translateY(-105vh) rotate(400deg);}
+}
+
+/* ── Stage ── */
+#stage{
+  position:relative;z-index:2;
+  display:flex;flex-direction:column;
+  align-items:center;gap:32px;
+  padding:20px;width:100%;
+}
+
+/* ── Hint ── */
+#hint{
+  font-family:'Caveat',cursive;
+  font-size:clamp(1rem,4.5vw,1.3rem);
+  color:rgba(255,210,130,.8);
+  letter-spacing:.04em;text-align:center;
+  animation:breathe 2.5s ease-in-out infinite;
+  transition:opacity .4s;
+  user-select:none;pointer-events:none;
+}
+@keyframes breathe{0%,100%{opacity:.55;}50%{opacity:1;}}
+
+/* ══════════════════════
+   PAPER WRAPPER
+══════════════════════ */
+#paper-wrap{
+  position:relative;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  /* Size determined by inner .paper */
+}
+
+/* ── Paper layers (stack effect) ── */
+.paper-layer{
+  position:absolute;
+  border-radius:2px;
+  background:var(--paper3);
+  transition:width .55s cubic-bezier(.4,0,.2,1),
+             height .55s cubic-bezier(.4,0,.2,1);
+}
+#layer2{
+  background:var(--paper2);
+  bottom:-5px;right:-5px;
+  box-shadow:2px 2px 8px rgba(0,0,0,.35);
+}
+#layer3{
+  background:var(--paper3);
+  bottom:-10px;right:-10px;
+  box-shadow:3px 3px 10px rgba(0,0,0,.28);
+}
+
+/* ── Main paper ── */
+#paper{
+  position:relative;z-index:3;
+  background-color:#fffdf5;
+  background-image:
+    repeating-linear-gradient(transparent,transparent 29px,var(--line) 29px,var(--line) 30px);
+  background-position:0 46px;
+  border-radius:2px;
+  box-shadow:
+    inset 35px 0 0 rgba(255,255,255,0),
+    inset 36px 0 0 var(--margin),
+    inset 37px 0 0 rgba(255,255,255,0),
+    0 6px 28px var(--shadow),
+    0 1px 4px rgba(0,0,0,.4);
+  transition:
+    width .55s cubic-bezier(.4,0,.2,1),
+    height .55s cubic-bezier(.4,0,.2,1),
+    box-shadow .4s;
+  overflow:hidden;
+  /* Solid stacking context — nothing bleeds in */
+  isolation:isolate;
+}
+
+/* Corner dog-ear */
+#paper::after{
+  content:'';
+  position:absolute;top:0;right:0;
+  width:0;height:0;
+  border-style:solid;
+  border-width:0 22px 22px 0;
+  border-color:transparent var(--bg) transparent transparent;
+  transition:opacity .4s;
+  z-index:10;
+}
+
+/* Crease lines */
+.crease{
+  position:absolute;pointer-events:none;
+  background:var(--crease);
+  transition:opacity .5s;
+  z-index:4;
+}
+.crease-h{left:0;right:0;height:1.5px;}
+.crease-v{top:0;bottom:0;width:1.5px;}
+
+/* Paper inner texture */
+#paper-texture{
+  position:absolute;inset:0;pointer-events:none;z-index:2;
+  background:
+    radial-gradient(ellipse at 25% 25%,rgba(255,245,210,.4) 0%,transparent 55%),
+    radial-gradient(ellipse at 75% 75%,rgba(220,175,100,.12) 0%,transparent 50%);
+}
+
+/* ── Stamp ── */
+#stamp{
+  position:absolute;
+  top:10px;right:10px;
+  width:clamp(30px,8vw,38px);
+  height:clamp(36px,9vw,46px);
+  background:linear-gradient(135deg,#b87010,#e09828);
+  border:1.5px solid rgba(255,255,255,.35);
+  border-radius:1px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:clamp(.95rem,2.8vw,1.2rem);
+  box-shadow:1px 1px 5px rgba(0,0,0,.4);
+  outline:5px dotted rgba(180,130,30,.35);
+  outline-offset:3px;
+  z-index:8;
+  transition:opacity .4s;
+}
+
+/* ══════════════════════
+   SIZES PER STATE
+══════════════════════ */
+
+/* state-0: 4-fold small square */
+.s0 #paper,
+.s0 .paper-layer{
+  width:clamp(88px,23vw,108px);
+  height:clamp(88px,23vw,108px);
+}
+.s0 .crease-h{top:50%;}
+.s0 .crease-v{left:50%;}
+.s0 #paper::after{opacity:1;}
+
+/* state-1: 2-fold rectangle */
+.s1 #paper,
+.s1 .paper-layer{
+  width:clamp(168px,44vw,210px);
+  height:clamp(88px,23vw,108px);
+}
+.s1 .crease-h{top:50%;}
+.s1 .crease-v{left:50%;opacity:0;}
+.s1 #paper::after{opacity:1;}
+
+/* state-2: full open */
+.s2 #paper{
+  width:min(340px, 88vw);
+  height:auto;
+  min-height:clamp(380px,80vh,520px);
+  background-color:#fffdf5;
+  box-shadow:0 16px 64px rgba(0,0,0,.5),0 2px 8px rgba(0,0,0,.3);
+  cursor:default;
+}
+.s2 .paper-layer{opacity:0;}
+.s2 .crease-h{opacity:0;}
+.s2 .crease-v{opacity:0;}
+.s2 #paper::after{opacity:0;}
+.s2 #stamp{opacity:0;pointer-events:none;}
+
+/* ══════════════════════
+   LETTER CONTENT
+══════════════════════ */
+#letter-content{
+  padding:clamp(22px,5vw,34px) clamp(20px,5vw,30px) clamp(24px,6vw,36px);
+  opacity:0;
+  transform:translateY(10px);
+  transition:opacity .6s .35s, transform .6s .35s;
+  pointer-events:none;
+  position:relative;z-index:5;
+  /* Keep min-width so paper doesn't collapse */
+  min-width:min(280px,80vw);
+}
+#letter-content.show{
+  opacity:1;transform:translateY(0);
+  pointer-events:auto;
+}
+
+.ltr-date{
+  font-family:'Caveat',cursive;
+  font-size:clamp(.78rem,2.8vw,.9rem);
+  color:rgba(80,50,20,.5);
+  text-align:right;
+  margin-bottom:clamp(10px,2.5vw,14px);
+}
+.ltr-greet{
+  font-family:'Caveat',cursive;
+  font-size:clamp(1.4rem,5.5vw,1.75rem);
+  font-weight:700;color:var(--ink);
+  margin-bottom:clamp(12px,3vw,18px);
+  line-height:1.2;
+}
+.ltr-body p{
+  font-size:clamp(.88rem,3.2vw,1.02rem);
+  line-height:1.95;
+  color:#3a2510;font-style:italic;
+  margin-bottom:2px;
+}
+.ltr-sign{
+  font-family:'Caveat',cursive;
+  font-size:clamp(1.15rem,4.5vw,1.45rem);
+  font-weight:700;color:var(--ink);
+  text-align:right;
+  margin-top:clamp(16px,4vw,26px);
+  padding-right:6px;
+}
+.hb{display:inline-block;animation:hb 1.1s ease-in-out infinite;}
+@keyframes hb{0%,100%{transform:scale(1);}50%{transform:scale(1.28);}}
+
+.doodle{
+  position:absolute;font-size:.8rem;
+  opacity:.3;pointer-events:none;
+}
+
+/* ══════════════════════
+   OVERLAY + FULLSCREEN
+══════════════════════ */
+#overlay{
+  position:fixed;inset:0;
+  /* Light enough to dim background but NOT paper */
+  background:rgba(8,3,0,.55);
+  z-index:10;
+  opacity:0;pointer-events:none;
+  transition:opacity .45s;
+}
+#overlay.on{opacity:1;pointer-events:auto;}
+
+/* When fullscreen, wrap goes fixed centered */
+#paper-wrap.center{
+  position:fixed;
+  top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  z-index:20;
+  cursor:default;
+  /* Isolation creates a new stacking context so overlay can't tint it */
+  isolation:isolate;
+  mix-blend-mode:normal;
+}
+
+#close-btn{
+  position:fixed;
+  bottom:clamp(18px,5vh,32px);left:50%;
+  transform:translateX(-50%);
+  font-family:'Caveat',cursive;
+  font-size:clamp(1rem,4vw,1.2rem);
+  color:rgba(255,210,120,.9);
+  background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,210,120,.25);
+  border-radius:30px;
+  z-index:30;
+  opacity:0;pointer-events:none;
+  transition:opacity .45s .7s;
+  cursor:pointer;
+  padding:10px 32px;
+  -webkit-tap-highlight-color:transparent;
+  white-space:nowrap;
+}
+#close-btn.on{opacity:1;pointer-events:auto;}
+#close-btn:active{background:rgba(255,255,255,.15);}
+
+/* ── Burst hearts ── */
+.burst{
+  position:fixed;pointer-events:none;z-index:60;
+  animation:bst ease-out forwards;
+}
+@keyframes bst{
+  0%  {opacity:1;transform:translate(0,0) scale(1);}
+  100%{opacity:0;transform:translate(var(--tx),var(--ty)) scale(.2);}
+}
+</style>
+</head>
+<body>
+
+<div id="particles"></div>
+<div id="overlay"></div>
+
+<div id="stage">
+  <div id="hint">tap to unfold 💌</div>
+
+  <!-- s0 = 4-fold default -->
+  <div id="paper-wrap" class="s0">
+    <div class="paper-layer" id="layer3"></div>
+    <div class="paper-layer" id="layer2"></div>
+
+    <div id="paper">
+      <div id="paper-texture"></div>
+      <div class="crease crease-h" id="ch"></div>
+      <div class="crease crease-v" id="cv"></div>
+      <div id="stamp">🌹</div>
+
+      <div id="letter-content">
+        <div class="ltr-date">March 2026 ✦</div>
+        <div class="ltr-greet">Hey you ☁️</div>
+        <div class="ltr-body">
+          <p>Thank you for coming into my life.</p>
+          <p>You actually make me smile and laugh.</p>
+          <p>Thank you for your understanding.</p>
+          <p>Thank you for being my biggest supporter</p>
+          <p>and for caring about me so much.</p>
+          <p>I really appreciate you so much.</p>
+          <p>I love you a lot &nbsp;<span class="hb">❤️</span></p>
+        </div>
+        <div class="ltr-sign">always yours 🌙</div>
+        <span class="doodle" style="bottom:12px;left:16px;">✦</span>
+        <span class="doodle" style="bottom:28px;left:38px;font-size:.55rem;">✦</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<button id="close-btn" onclick="closeLetter()">✕ &nbsp;fold back</button>
+
+<script>
+/* ── Particles ── */
+const PEL=document.getElementById('particles');
+['🌸','✨','💗','🌷','⭐','💫'].forEach(e=>{
+  for(let j=0;j<2;j++){
+    const d=document.createElement('div');
+    d.className='particle';d.textContent=e;
+    d.style.cssText=`left:${5+Math.random()*90}vw;bottom:${-5}vh;animation-duration:${10+Math.random()*12}s;animation-delay:${Math.random()*10}s;font-size:${.55+Math.random()*.5}rem;`;
+    PEL.appendChild(d);
+  }
+});
+
+/* ── State ── */
+let state=0; // 0=4fold, 1=2fold, 2=full
+const wrap    = document.getElementById('paper-wrap');
+const hint    = document.getElementById('hint');
+const content = document.getElementById('letter-content');
+const overlay = document.getElementById('overlay');
+const closeB  = document.getElementById('close-btn');
+
+function onTap(e){
+  e.preventDefault();e.stopPropagation();
+  if(state===0) toFold2();
+  else if(state===1) toFull();
+}
+
+wrap.addEventListener('click', onTap);
+wrap.addEventListener('touchend', onTap, {passive:false});
+
+function toFold2(){
+  state=1;
+  hint.textContent='tap again to open 💌';
+  wrap.classList.replace('s0','s1');
+  burst(wrap);
+}
+
+function toFull(){
+  state=2;
+  hint.style.opacity='0';
+
+  // Remove tap listeners before going fullscreen
+  wrap.removeEventListener('click',onTap);
+  wrap.removeEventListener('touchend',onTap);
+
+  // Block ALL clicks on the paper from reaching overlay
+  document.getElementById('paper').addEventListener('click', e=>e.stopPropagation(), true);
+  document.getElementById('paper').addEventListener('touchend', e=>e.stopPropagation(), true);
+
+  // Switch class before positioning
+  wrap.classList.replace('s1','s2');
+
+  // Center it
+  wrap.classList.add('center');
+
+  overlay.classList.add('on');
+  closeB.classList.add('on');
+
+  setTimeout(()=>{
+    content.classList.add('show');
+    burstHearts();
+  }, 620);
+}
+
+function closeLetter(){
+  if(state!==2) return;
+
+  content.classList.remove('show');
+  overlay.classList.remove('on');
+  closeB.classList.remove('on');
+
+  setTimeout(()=>{
+    wrap.classList.remove('center');
+    wrap.classList.replace('s2','s1');
+
+    hint.textContent='tap again to open 💌';
+    hint.style.opacity='1';
+
+    state=1;
+    wrap.addEventListener('click',onTap);
+    wrap.addEventListener('touchend',onTap,{passive:false});
+  }, 350);
+}
+
+/* ── Burst helpers ── */
+function burst(el){
+  const r=el.getBoundingClientRect();
+  const cx=r.left+r.width/2,cy=r.top+r.height/2;
+  ['💕','✨','💗','🌸','❤️'].forEach((e,i)=>{
+    const b=document.createElement('div');
+    b.className='burst';
+    const a=(i/5)*Math.PI*2;
+    const d=45+Math.random()*35;
+    b.style.cssText=`left:${cx}px;top:${cy}px;--tx:${Math.cos(a)*d}px;--ty:${Math.sin(a)*d}px;animation-duration:${.7+Math.random()*.35}s;animation-delay:${Math.random()*.1}s;font-size:clamp(.9rem,2.5vw,1.2rem);`;
+    b.textContent=e;
+    document.body.appendChild(b);
+    setTimeout(()=>b.remove(),1100);
+  });
+}
+
+function burstHearts(){
+  const em=['❤️','💕','💖','💗','✨','🌹','💫','🌸'];
+  for(let i=0;i<20;i++){
+    setTimeout(()=>{
+      const h=document.createElement('div');
+      h.className='burst';
+      h.style.cssText=`left:${15+Math.random()*70}vw;top:${25+Math.random()*50}vh;--tx:${(Math.random()-.5)*180}px;--ty:${-(50+Math.random()*130)}px;font-size:${.85+Math.random()*.75}rem;animation-duration:${1.1+Math.random()*.7}s;animation-delay:${Math.random()*.5}s;`;
+      h.textContent=em[Math.floor(Math.random()*em.length)];
+      document.body.appendChild(h);
+      setTimeout(()=>h.remove(),2200);
+    },i*55);
+  }
+}
+</script>
+</body>
+</html>
